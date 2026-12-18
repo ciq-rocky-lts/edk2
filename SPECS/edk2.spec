@@ -20,7 +20,7 @@ ExclusiveArch: x86_64 aarch64
 
 Name:       edk2
 Version:    %{GITDATE}
-Release:    6%{?dist}
+Release:    6.2%{?dist}
 Summary:    UEFI firmware for 64-bit virtual machines
 License:    BSD-2-Clause-Patent and Apache-2.0 and MIT
 URL:        http://www.tianocore.org
@@ -50,6 +50,8 @@ Source80: edk2-build.py
 Source82: edk2-build.rhel-9
 
 Source90: DBXUpdate-%{DBXDATE}.x64.bin
+# CVE-2026-84782 - adapted from github.com: https://github.com/openssl/openssl/commit/d951e02ede8f6a6ff8150546db44b34f0518192c.patch (context lines adapted to the target tree)
+Source91: edk2-20231122-CVE-2026-84782.patch
 Patch1: 0001-ignore-build-artifacts-generated-files-session-setti.patch
 Patch2: 0002-Remove-submodules.patch
 Patch3: 0003-MdeModulePkg-TerminalDxe-set-xterm-resolution-on-mod.patch
@@ -264,6 +266,8 @@ Patch69: edk2-NetworkPkg-Dhcp6Dxe-Packet-Length-is-not-updated-bef.patch
 # For RHEL-21851 - CVE-2023-45234 edk2: Buffer overflow when processing DNS Servers option in a DHCPv6 Advertise message [rhel-9]
 # For RHEL-21853 - TRIAGE CVE-2023-45235 edk2: Buffer overflow when handling Server ID option from a DHCPv6 proxy Advertise message [rhel-9]
 Patch70: edk2-NetworkPkg-Updating-SecurityFixes.yaml.patch
+# CVE-2026-97631 - adapted from the Red Hat/Rocky backport (RHSA-2026:96240) of upstream tianocore PR #13302
+Patch71: edk2-20231122-CVE-2026-97631.patch
 
 # python3-devel and libuuid-devel are required for building tools.
 # python3-devel is also needed for varstore template generation and
@@ -373,6 +377,7 @@ cp -a -- %{SOURCE40} %{SOURCE41} %{SOURCE43} %{SOURCE44} %{SOURCE45} .
 cp -a -- %{SOURCE80} %{SOURCE82} .
 cp -a -- %{SOURCE90} .
 tar -C CryptoPkg/Library/OpensslLib -a -f %{SOURCE2} -x
+git apply --directory=CryptoPkg/Library/OpensslLib/openssl %{_sourcedir}/edk2-20231122-CVE-2026-84782.patch
 
 # Done by %setup, but we do not use it for the auxiliary tarballs
 chmod -Rf a+rX,u+w,g-w,o-w .
@@ -597,6 +602,12 @@ install -m 0644 \
 
 
 %changelog
+* Sat Nov 14 2026 pmp <packager@ciq.com> - 20231122-6.2
+- Fix CVE-2026-84782
+
+* Sat Nov 14 2026 pmp <packager@ciq.com> - 20231122-6.1
+- Fix CVE-2026-97631
+
 * Thu Feb 22 2024 Miroslav Rezanina <mrezanin@redhat.com> - 20231122-6
 - edk2-NetworkPkg-Dhcp6Dxe-SECURITY-PATCH-CVE-2023-45230-Pa.patch [RHEL-21841 RHEL-21843 RHEL-21845 RHEL-21847 RHEL-21849 RHEL-21851 RHEL-21853]
 - edk2-NetworkPkg-Add-Unit-tests-to-CI-and-create-Host-Test.patch [RHEL-21841 RHEL-21843 RHEL-21845 RHEL-21847 RHEL-21849 RHEL-21851 RHEL-21853]
